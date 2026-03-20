@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hybridGA — Stage 3 · Run GA</title>
+  <style>
+    :root {
+      --bg: #0d1117; --panel: #161b22; --card: #1c2128; --border: #30363d;
+      --ink: #e6edf3; --sub: #8b949e; --accent: #00d4ff; --green: #00ff88;
+      --orange: #fb8a00; --red: #ff4444; --radius: 10px;
+      --fam: "Segoe UI","Source Sans 3",sans-serif;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--ink); font-family:var(--fam); min-height:100vh; }
+
+    nav { display:flex; align-items:center; gap:6px; background:var(--panel); border-bottom:1px solid var(--border); padding:10px 18px; }
+    nav .logo { font-weight:700; font-size:17px; color:var(--accent); margin-right:12px; }
+    nav a { text-decoration:none; padding:6px 13px; border-radius:7px; font-size:13px; font-weight:600; color:var(--sub); border:1px solid transparent; transition:all .2s; }
+    nav a:hover  { color:var(--ink); border-color:var(--border); }
+    nav a.active { color:var(--accent); border-color:var(--accent); background:rgba(0,212,255,.08); }
+
+    .wrap { max-width:1600px; margin:0 auto; padding:14px; }
+    .main-grid { display:grid; grid-template-columns:480px 1fr; gap:14px; }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:14px; overflow:auto; }
+
+    /* ── cards ── */
+    .card  { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:8px; }
+    .card h2 { font-size:13px; font-weight:700; color:var(--sub); text-transform:uppercase; letter-spacing:.7px; margin-bottom:8px; }
+
+    /* ── form fields ── */
+    label  { display:block; font-size:12px; color:var(--sub); margin-bottom:4px; margin-top:6px; }
+    label .tip { font-size:11px; color:#555; font-style:italic; margin-left:4px; }
+
+    select, input[type="text"], input[type="number"] {
+      width:100%; padding:7px 10px; border-radius:7px;
+      background:var(--bg); border:1px solid var(--border); color:var(--ink); font-size:13px;
+    }
+    textarea {
+      width:100%; padding:7px 10px; border-radius:7px;
+      background:var(--bg); border:1px solid var(--border); color:var(--ink); font-size:12px;
+      font-family:"Consolas","Menlo",monospace; resize:vertical;
+    }
+    select:focus, input:focus, textarea:focus { border-color:var(--accent); outline:none; }
+
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+
+    /* ── slider + number combo ── */
+    .slider-row { display:flex; align-items:center; gap:8px; }
+    .slider-row input[type="range"] { flex:1; accent-color:var(--accent); }
+    .slider-row input[type="number"] { width:80px; }
+
+    /* ── checkbox toggle ── */
+    .toggle-row { display:flex; align-items:center; gap:8px; margin-top:6px; }
+    .toggle-row input[type="checkbox"] { accent-color:var(--accent); width:16px; height:16px; cursor:pointer; }
+    .toggle-row label { margin:0; cursor:pointer; font-size:13px; color:var(--ink); }
+
+    /* ── accordion ── */
+    details { border:1px solid var(--border); border-radius:8px; margin-bottom:8px; overflow:hidden; }
+    summary { cursor:pointer; padding:10px 12px; font-size:13px; font-weight:700;
+               background:var(--card); color:var(--ink); list-style:none; user-select:none; }
+    summary::before { content:"▶ "; font-size:10px; color:var(--accent); transition:transform .2s; }
+    details[open] summary::before { content:"▼ "; }
+    .details-body { padding:12px; background:var(--bg); border-top:1px solid var(--border); }
+
+    /* ── presets ── */
+    .preset-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .preset-btn {
+      padding:5px 12px; border-radius:20px; border:1px solid var(--border);
+      font-size:12px; cursor:pointer; background:transparent; color:var(--sub); transition:all .2s;
+    }
+    .preset-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+    /* ── action buttons ── */
+    .action-row { display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-top:10px; }
+    .btn-build { padding:10px; background:rgba(255,255,255,.07); border:1px solid var(--border); color:var(--sub); border-radius:7px; font-size:13px; font-weight:700; cursor:pointer; transition:all .2s; }
+    .btn-build:hover { border-color:var(--accent); color:var(--accent); }
+    .btn-run   { padding:10px; background:linear-gradient(90deg,#006d77,#1a56db); color:#fff; border:none; border-radius:7px; font-size:14px; font-weight:700; cursor:pointer; transition:opacity .2s; }
+    .btn-run:hover { opacity:.88; }
+    .btn-run:disabled { opacity:.4; cursor:not-allowed; }
+
+    /* ── right panel ── */
+    .cmd-box { font-family:"Consolas","Menlo",monospace; font-size:12px; color:var(--sub); background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; word-break:break-all; white-space:pre-wrap; line-height:1.6; min-height:50px; }
+    .cmd-box .hl { color:var(--accent); }
+
+    .status-badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:700; }
+    .status-queued  { background:rgba(251,138,0,.12); color:var(--orange); }
+    .status-running { background:rgba(0,212,255,.12); color:var(--accent); }
+    .status-done    { background:rgba(0,255,136,.12); color:var(--green); }
+    .status-error   { background:rgba(255,68,68,.12); color:var(--red); }
+    .status-stopped { background:rgba(251,138,0,.12); color:var(--orange); }
+
+    .error { background:rgba(255,68,68,.08); border:1px solid var(--red); color:var(--red); border-radius:8px; padding:10px; font-size:13px; margin-bottom:10px; }
+
+    .tip-text { font-size:11px; color:#555; margin-top:3px; line-height:1.4; }
+
+    @media (max-width:1100px) { .main-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">hybridGA</span>
+  <a href="/">Stage 1 · System</a>
+  <a href="/stage2">Stage 2 · Energies</a>
+  <a href="/stage3" class="active">Stage 3 · Run GA</a>
+</nav>
+
+<div class="wrap">
+
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+
+  <div class="main-grid">
+
+    <!-- ═══ LEFT: parameter form ════════════════════════════════════════════ -->
+    <section class="panel">
+      <h1 style="font-size:18px; margin-bottom:10px; color:var(--accent)">
+        Stage 3 &mdash; Progressive GA
+      </h1>
+
+      <!-- Presets -->
+      <div class="preset-row">
+        <button class="preset-btn" type="button" onclick="applyPreset('quick')">⚡ Quick test</button>
+        <button class="preset-btn" type="button" onclick="applyPreset('standard')">⚙ Standard</button>
+        <button class="preset-btn" type="button" onclick="applyPreset('thorough')">🔬 Thorough</button>
+      </div>
+
+      <form id="gaForm">
+
+        <!-- System files -->
+        <details open>
+          <summary>System — molecule &amp; surface</summary>
+          <div class="details-body">
+            <div class="row2">
+              <div>
+                <label>Molecule file <span class="tip">(CIF in data dir)</span></label>
+                <select name="molecule_file" id="molecule_file">
+                  {% for f in data_files %}
+                  <option value="{{ f }}" {% if f == molecule_file %}selected{% endif %}>{{ f }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div>
+                <label>Surface file</label>
+                <select name="surface_file" id="surface_file">
+                  {% for f in data_files %}
+                  <option value="{{ f }}" {% if f == surface_file %}selected{% endif %}>{{ f }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="row2" style="margin-top:8px">
+              <div>
+                <label>Data directory</label>
+                <input type="text" name="data_dir" id="data_dir" value="{{ data_dir }}">
+              </div>
+              <div>
+                <label>Output directory <span class="tip">(leave blank = auto)</span></label>
+                <input type="text" name="output_dir" id="output_dir" value="{{ output_dir }}">
+              </div>
+            </div>
+            <div style="margin-top:8px">
+              <label>Config YAML file <span class="tip">(path, or edit below)</span></label>
+              <input type="text" name="config_file" id="config_file" value="{{ config_file }}">
+            </div>
+          </div>
+        </details>
+
+        <!-- GA core parameters -->
+        <details open>
+          <summary>GA core parameters</summary>
+          <div class="details-body">
+            <div class="row2">
+              <div>
+                <label>Strategy
+                  <span class="tip">light=faster, heavy=larger population</span>
+                </label>
+                <select name="strategy" id="strategy">
+                  <option value="light"  {% if strategy=='light'  %}selected{% endif %}>light</option>
+                  <option value="heavy"  {% if strategy=='heavy'  %}selected{% endif %}>heavy</option>
+                </select>
+              </div>
+              <div>
+                <label>Seeds (space-separated)</label>
+                <input type="text" name="seeds" id="seeds" value="{{ seeds }}">
+              </div>
+            </div>
+            <div class="row3" style="margin-top:8px">
+              <div>
+                <label>n-top
+                  <span class="tip">top structures to minimise with BFGS</span>
+                </label>
+                <input type="number" name="n_top" id="n_top" value="{{ n_top }}" min="1" step="1">
+              </div>
+              <div>
+                <label>BFGS max steps</label>
+                <input type="number" name="bfgs_max_steps" id="bfgs_max_steps" value="{{ bfgs_max_steps }}" min="10" step="10">
+              </div>
+              <div>
+                <label>Pool size
+                  <span class="tip">0 = disabled</span>
+                </label>
+                <input type="number" name="pool_size" id="pool_size" value="{{ pool_size }}" min="0" step="1">
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary>Energy display reference</summary>
+          <div class="details-body">
+            <label>Reference energy: E_surface + E_molecule <span class="tip">optional, used for adsorption energy view in the monitor</span></label>
+            <input type="number" name="reference_total_energy" id="reference_total_energy" value="{{ reference_total_energy }}" step="0.000001" placeholder="e.g. -2288.123456">
+            <p class="tip-text">If you come from Stage 2 after calculating the reference energies, this value is filled automatically. The GA still minimises absolute total energy; this only changes how Stage 3 is displayed.</p>
+          </div>
+        </details>
+
+        <!-- Pool diversity -->
+        <details>
+          <summary>Pool diversity thresholds</summary>
+          <div class="details-body">
+            <p class="tip-text">Minimum difference required between two pool members to consider them structurally diverse.</p>
+            <div style="margin-top:8px">
+              <label>pool-min-xyz  <span class="tip">Å — translation distance</span></label>
+              <div class="slider-row">
+                <input type="range"  min="0.2" max="5" step="0.1" value="{{ pool_min_xyz }}"
+                       oninput="syncSlider(this,'pool_min_xyz')">
+                <input type="number" name="pool_min_xyz" id="pool_min_xyz" value="{{ pool_min_xyz }}" step="0.1"
+                       oninput="syncNum(this,'pool_min_xyz_range')">
+              </div>
+            </div>
+            <div style="margin-top:8px">
+              <label>pool-min-rot  <span class="tip">degrees — rotation angle</span></label>
+              <div class="slider-row">
+                <input type="range"  min="1" max="90" step="1" value="{{ pool_min_rot }}"
+                       oninput="syncSlider(this,'pool_min_rot')">
+                <input type="number" name="pool_min_rot" id="pool_min_rot" value="{{ pool_min_rot }}" step="1"
+                       oninput="syncNum(this,'pool_min_rot_range')">
+              </div>
+            </div>
+            <div style="margin-top:8px">
+              <label>pool-min-tor  <span class="tip">degrees — torsion angle</span></label>
+              <div class="slider-row">
+                <input type="range"  min="1" max="90" step="1" value="{{ pool_min_tor }}"
+                       oninput="syncSlider(this,'pool_min_tor')">
+                <input type="number" name="pool_min_tor" id="pool_min_tor" value="{{ pool_min_tor }}" step="1"
+                       oninput="syncNum(this,'pool_min_tor_range')">
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Chemical diversity -->
+        <details>
+          <summary>Chemical diversity</summary>
+          <div class="details-body">
+            <div class="toggle-row">
+              <input type="checkbox" name="face_element_diversity" id="face_element_diversity"
+                     value="1" {% if face_element_diversity %}checked{% endif %}>
+              <label for="face_element_diversity">Face-element diversity
+                <span class="tip">(ensure ≥1 pool member per adsorbing element)</span>
+              </label>
+            </div>
+            <div class="row3" style="margin-top:10px">
+              <div>
+                <label>Orientation sectors
+                  <span class="tip">K — 0=off, 6=recommended</span>
+                </label>
+                <input type="number" name="orientation_sectors" id="orientation_sectors"
+                       value="{{ orientation_sectors }}" min="0" step="1">
+              </div>
+              <div>
+                <label>Face seeds / element</label>
+                <input type="number" name="face_seed_per_element" id="face_seed_per_element"
+                       value="{{ face_seed_per_element }}" min="0" step="1">
+              </div>
+              <div>
+                <label>Face seed max tries</label>
+                <input type="number" name="face_seed_max_tries" id="face_seed_max_tries"
+                       value="{{ face_seed_max_tries }}" min="1" step="1">
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- YAML config editor -->
+        <details>
+          <summary>YAML configuration editor</summary>
+          <div class="details-body">
+            <p class="tip-text">Edit the YAML config inline. Click "Save config to file" to overwrite disk, or leave as-is to have it saved as a temporary file for this run.</p>
+            <textarea name="yaml_config" id="yaml_config" rows="22">{{ yaml_config }}</textarea>
+            <button type="button" class="btn-build" style="width:auto;margin-top:6px;padding:6px 14px"
+                    onclick="saveYaml()">💾 Save config to file</button>
+            <span id="yamlSaveStatus" style="font-size:12px;color:var(--green);margin-left:8px"></span>
+          </div>
+        </details>
+
+        <div class="action-row">
+          <button type="button" class="btn-build" onclick="buildCommand()">🔨 Preview command</button>
+          <button type="button" class="btn-run"   onclick="launchJob()" id="btnRun">
+            &#9654; Launch Experiment
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- ═══ RIGHT: command preview + launch status ══════════════════════════ -->
+    <section class="panel">
+      <h2 style="font-size:15px; margin-bottom:12px; color:var(--ink)">Command &amp; Launch</h2>
+
+      {% if active_job %}
+      <div class="card">
+        <h2>Active job</h2>
+        <p style="font-size:13px;margin-bottom:8px">
+          Job ID: <strong style="color:var(--accent);font-family:monospace">{{ active_job.job_id }}</strong>
+          &nbsp;
+          <span class="status-badge status-{{ active_job.status }}" id="activeJobBadge">{{ active_job.status }}</span>
+        </p>
+        <p style="font-size:12px;color:var(--sub);line-height:1.6;margin-bottom:8px">
+          Calls: {{ active_job.call_count }}
+          {% if active_job.best_energy is not none %}&nbsp;|&nbsp; Best E: {{ '%.4f'|format(active_job.best_energy) }} eV{% endif %}
+          {% if active_job.pid %}&nbsp;|&nbsp; PID: {{ active_job.pid }}{% endif %}
+        </p>
+        <div class="action-row" style="grid-template-columns:1fr 1fr; margin-top:0">
+          <a href="{{ active_job.monitor_url }}" class="btn-build" style="text-decoration:none;text-align:center;display:block">Open monitor</a>
+          <button type="button" class="btn-build" id="stopJobBtn" onclick="stopActiveJob('{{ active_job.job_id }}')">Stop current job</button>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card">
+        <h2>Generated command</h2>
+        <div class="cmd-box" id="cmdBox">Click "Preview command" or "Launch Experiment" to build.</div>
+      </div>
+
+      <div class="card" id="launchCard" style="display:none">
+        <h2>Launch status</h2>
+        <p style="font-size:13px;margin-bottom:8px">
+          Job ID: <strong id="jobIdDisplay" style="color:var(--accent);font-family:monospace"></strong>
+          &nbsp;
+          <span class="status-badge status-queued" id="launchBadge">queued</span>
+        </p>
+        <a id="monitorLink" href="#" style="display:inline-block;padding:8px 18px;background:linear-gradient(90deg,#006d77,#1a56db);color:#fff;border-radius:7px;text-decoration:none;font-weight:700;font-size:13px">
+          📊 Open live monitor →
+        </a>
+      </div>
+
+      <div class="card">
+        <h2>Parameter reference</h2>
+        <table style="width:100%;font-size:12px;border-collapse:collapse;color:var(--sub)">
+          <tr style="color:var(--ink);border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 6px">Parameter</th><th style="text-align:left;padding:4px 6px">Description</th></tr>
+          <tr><td style="padding:4px 6px;font-family:monospace;color:var(--accent)">strategy</td><td style="padding:4px 6px">light: fast (400→50 individuals); heavy: thorough (800→60)</td></tr>
+          <tr style="background:rgba(255,255,255,.02)"><td style="padding:4px 6px;font-family:monospace;color:var(--accent)">seeds</td><td style="padding:4px 6px">Random seeds for GA. One run per seed; results are pooled.</td></tr>
+          <tr><td style="padding:4px 6px;font-family:monospace;color:var(--accent)">n-top</td><td style="padding:4px 6px">How many diverse pool members to relax with BFGS at the end.</td></tr>
+          <tr style="background:rgba(255,255,255,.02)"><td style="padding:4px 6px;font-family:monospace;color:var(--accent)">pool-size</td><td style="padding:4px 6px">Structures carried between seeds (cumulative pool). 0 = disable.</td></tr>
+          <tr><td style="padding:4px 6px;font-family:monospace;color:var(--accent)">pool-min-*</td><td style="padding:4px 6px">Diversity thresholds for translation (Å), rotation (°), torsion (°).</td></tr>
+          <tr style="background:rgba(255,255,255,.02)"><td style="padding:4px 6px;font-family:monospace;color:var(--accent)">face-element-diversity</td><td style="padding:4px 6px">Keep ≥1 structure per distinct adsorbing chemical element.</td></tr>
+          <tr><td style="padding:4px 6px;font-family:monospace;color:var(--accent)">orientation-sectors</td><td style="padding:4px 6px">K angular sectors for molecular orientation diversity (0=off).</td></tr>
+          <tr style="background:rgba(255,255,255,.02)"><td style="padding:4px 6px;font-family:monospace;color:var(--accent)">face-seed-per-element</td><td style="padding:4px 6px">Inject N initial guesses per element in adsorbing face (no MatterSim cost).</td></tr>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  /* ── Presets ── */
+  const PRESETS = {
+    quick: {
+      strategy: 'light', seeds: '5806 34436 40255',
+      n_top: 3, bfgs_max_steps: 100, pool_size: 10,
+      pool_min_xyz: 1.0, pool_min_rot: 20, pool_min_tor: 20,
+      face_element_diversity: false, orientation_sectors: 0,
+      face_seed_per_element: 0,
+    },
+    standard: {
+      strategy: 'light', seeds: '5806 34436 40255 50994 53575',
+      n_top: 5, bfgs_max_steps: 200, pool_size: 20,
+      pool_min_xyz: 1.0, pool_min_rot: 20, pool_min_tor: 20,
+      face_element_diversity: true, orientation_sectors: 6,
+      face_seed_per_element: 5,
+    },
+    thorough: {
+      strategy: 'heavy', seeds: '5806 34436 40255 50994 53575 55625 62968 64191 67513 99846',
+      n_top: 8, bfgs_max_steps: 400, pool_size: 30,
+      pool_min_xyz: 0.8, pool_min_rot: 15, pool_min_tor: 15,
+      face_element_diversity: true, orientation_sectors: 8,
+      face_seed_per_element: 8,
+    },
+  };
+
+  function applyPreset(name) {
+    const p = PRESETS[name];
+    if (!p) return;
+    setVal('strategy',              p.strategy);
+    setVal('seeds',                 p.seeds);
+    setVal('n_top',                 p.n_top);
+    setVal('bfgs_max_steps',        p.bfgs_max_steps);
+    setVal('pool_size',             p.pool_size);
+    setVal('pool_min_xyz',          p.pool_min_xyz);
+    setVal('pool_min_rot',          p.pool_min_rot);
+    setVal('pool_min_tor',          p.pool_min_tor);
+    setVal('orientation_sectors',   p.orientation_sectors);
+    setVal('face_seed_per_element', p.face_seed_per_element);
+    const cb = document.getElementById('face_element_diversity');
+    if (cb) cb.checked = p.face_element_diversity;
+  }
+
+  function setVal(id, v) {
+    const el = document.getElementById(id);
+    if (el) { el.value = v; }
+    // Sync any associated range input
+    const range = document.getElementById(id + '_range');
+    if (range) range.value = v;
+  }
+
+  function syncSlider(rangeEl, numId) {
+    document.getElementById(numId).value = rangeEl.value;
+  }
+  function syncNum(numEl, rangeId) {
+    const r = document.getElementById(rangeId);
+    if (r) r.value = numEl.value;
+  }
+
+  /* ── Collect form data ── */
+  function collectFormData() {
+    const fd = new FormData(document.getElementById('gaForm'));
+    return fd;
+  }
+
+  /* ── Preview command (calls launch with dry_run) ── */
+  async function buildCommand() {
+    const fd = collectFormData();
+    // We just display what would be sent; no actual run
+    const params = Object.fromEntries(fd.entries());
+    let cmd = `python run_experiment.py "${params.config_file || 'config.yaml'}"`;
+    cmd += ` \\\n  --molecule "${params.molecule_file}"`;
+    cmd += ` --surface "${params.surface_file}"`;
+    cmd += ` \\\n  --data-dir "${params.data_dir}"`;
+    cmd += ` --strategy ${params.strategy}`;
+    cmd += ` \\\n  --seeds ${params.seeds}`;
+    cmd += ` --n-top ${params.n_top} --bfgs-max-steps ${params.bfgs_max_steps}`;
+    cmd += ` \\\n  --pool-size ${params.pool_size}`;
+    cmd += ` --pool-min-xyz ${params.pool_min_xyz} --pool-min-rot ${params.pool_min_rot} --pool-min-tor ${params.pool_min_tor}`;
+    cmd += ` \\\n  --orientation-sectors ${params.orientation_sectors}`;
+    cmd += ` --face-seed-per-element ${params.face_seed_per_element}`;
+    if (params.face_element_diversity) cmd += ` \\\n  --face-element-diversity`;
+    if (params.reference_total_energy) cmd += ` \\n+  # reference_total_energy=${params.reference_total_energy} (monitor only)`;
+    if (params.output_dir) cmd += ` \\\n  --output-dir "${params.output_dir}"`;
+    document.getElementById('cmdBox').innerHTML = cmd.replace(/--/g, '<span class="hl">--</span>');
+  }
+
+  /* ── Launch job ── */
+  async function launchJob() {
+    const btn = document.getElementById('btnRun');
+    btn.disabled = true;
+    btn.textContent = '⏳ Launching...';
+
+    const fd  = collectFormData();
+    try {
+      const resp = await fetch('/stage3/launch', { method: 'POST', body: fd });
+      if (!resp.ok) throw new Error(`Server error ${resp.status}`);
+      const data = await resp.json();
+
+      document.getElementById('cmdBox').innerHTML =
+        (data.cmd || '').replace(/--/g, '<span class="hl">--</span>');
+
+      document.getElementById('jobIdDisplay').textContent = data.job_id;
+      document.getElementById('launchBadge').className    = 'status-badge status-running';
+      document.getElementById('launchBadge').textContent  = 'running';
+      const link = document.getElementById('monitorLink');
+      link.href  = `/stage3/monitor/${data.job_id}`;
+      document.getElementById('launchCard').style.display = 'block';
+        btn.textContent = '✓ Running';
+
+    } catch (err) {
+      alert('Error launching job: ' + err.message);
+      btn.disabled    = false;
+      btn.textContent = '▶ Launch Experiment';
+    }
+  }
+
+  /* ── Save YAML to disk ── */
+  async function saveYaml() {
+    const cfg     = document.getElementById('config_file').value;
+    const content = document.getElementById('yaml_config').value;
+    const status  = document.getElementById('yamlSaveStatus');
+    if (!cfg) { status.textContent = '⚠ set a config file path first'; return; }
+    try {
+      const resp = await fetch('/api/save_yaml', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: cfg, content }),
+      });
+      if (!resp.ok) throw new Error((await resp.json()).detail || resp.status);
+      status.textContent = '✔ saved';
+      setTimeout(() => { status.textContent = ''; }, 3000);
+    } catch (err) {
+      status.style.color = 'var(--red)';
+      status.textContent = '✘ ' + err.message;
+    }
+  }
+
+  async function stopActiveJob(jobId) {
+    const btn = document.getElementById('stopJobBtn');
+    if (!jobId || !btn) return;
+    btn.disabled = true;
+    btn.textContent = 'Stopping...';
+    try {
+      const resp = await fetch(`/api/job/${jobId}/stop`, { method: 'POST' });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || resp.status);
+      const badge = document.getElementById('activeJobBadge');
+      if (badge) {
+        badge.className = 'status-badge status-stopped';
+        badge.textContent = data.status || 'stopped';
+      }
+      btn.textContent = 'Stopped';
+    } catch (err) {
+      alert('Error stopping job: ' + err.message);
+      btn.disabled = false;
+      btn.textContent = 'Stop current job';
+    }
+  }
+</script>
+</body>
+</html>

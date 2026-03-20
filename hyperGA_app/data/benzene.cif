@@ -1,0 +1,54 @@
+data_benzene
+_audit_creation_date              2026-02-23
+_audit_creation_method            'Materials Studio'
+_symmetry_space_group_name_H-M    'P1'
+_symmetry_Int_Tables_number       1
+_symmetry_cell_setting            triclinic
+loop_
+_symmetry_equiv_pos_as_xyz
+  x,y,z
+_cell_length_a                    10.0000
+_cell_length_b                    10.0000
+_cell_length_c                    10.0000
+_cell_angle_alpha                 90.0000
+_cell_angle_beta                  90.0000
+_cell_angle_gamma                 90.0000
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_U_iso_or_equiv
+_atom_site_adp_type
+_atom_site_occupancy
+C1     C    -0.47554   0.65570   0.48227   0.00000  Uiso   1.00
+C2     C    -0.60675   0.57508   0.48227   0.00000  Uiso   1.00
+C3     C    -0.60253   0.42114   0.48231   0.00000  Uiso   1.00
+C4     C    -0.46711   0.34782   0.48234   0.00000  Uiso   1.00
+C5     C    -0.33590   0.42844   0.48230   0.00000  Uiso   1.00
+C6     C    -0.34012   0.58238   0.48226   0.00000  Uiso   1.00
+H7     H    -0.47865   0.76966   0.48227   0.00000  Uiso   1.00
+H8     H    -0.70700   0.62936   0.48224   0.00000  Uiso   1.00
+H9     H    -0.69966   0.36146   0.48232   0.00000  Uiso   1.00
+H10    H    -0.46399   0.23386   0.48239   0.00000  Uiso   1.00
+H11    H    -0.23565   0.37416   0.48231   0.00000  Uiso   1.00
+H12    H    -0.24299   0.64206   0.48222   0.00000  Uiso   1.00
+loop_
+_geom_bond_atom_site_label_1
+_geom_bond_atom_site_label_2
+_geom_bond_distance
+_geom_bond_site_symmetry_2
+_ccdc_geom_bond_type
+C1     C2      1.540   .     D
+C1     C6      1.540   .     S
+C1     H7      1.140   .     S
+C2     C3      1.540   .     S
+C2     H8      1.140   .     S
+C3     C4      1.540   .     D
+C3     H9      1.140   .     S
+C4     C5      1.540   .     S
+C4     H10     1.140   .     S
+C5     C6      1.540   .     D
+C5     H11     1.140   .     S
+C6     H12     1.140   .     S

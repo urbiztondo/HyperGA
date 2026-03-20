@@ -1,0 +1,67 @@
+data_glutamic_acid
+_audit_creation_date              2025-11-21
+_audit_creation_method            'Materials Studio'
+_symmetry_space_group_name_H-M    'P1'
+_symmetry_Int_Tables_number       1
+_symmetry_cell_setting            triclinic
+loop_
+_symmetry_equiv_pos_as_xyz
+  x,y,z
+_cell_length_a                    10.0000
+_cell_length_b                    10.0000
+_cell_length_c                    10.0000
+_cell_angle_alpha                 90.0000
+_cell_angle_beta                  90.0000
+_cell_angle_gamma                 90.0000
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_U_iso_or_equiv
+_atom_site_adp_type
+_atom_site_occupancy
+C1     C    -0.72576   0.31349   0.50087   0.00000  Uiso   1.00
+C2     C    -0.58424   0.35095   0.45319   0.00000  Uiso   1.00
+C3     C    -0.56334   0.50217   0.47297   0.00000  Uiso   1.00
+C4     C    -0.42221   0.54077   0.42523   0.00000  Uiso   1.00
+C5     C    -0.40127   0.69180   0.44640   0.00000  Uiso   1.00
+O6     O    -0.83769   0.41425   0.49001   0.00000  Uiso   1.00
+O7     O    -0.74875   0.18310   0.57343   0.00000  Uiso   1.00
+O8     O    -0.52090   0.78258   0.46230   0.00000  Uiso   1.00
+O9     O    -0.26206   0.74615   0.46810   0.00000  Uiso   1.00
+N10    N    -0.31978   0.46347   0.50473   0.00000  Uiso   1.00
+H11    H    -0.57291   0.32485   0.34280   0.00000  Uiso   1.00
+H12    H    -0.50670   0.29369   0.51406   0.00000  Uiso   1.00
+H13    H    -0.57455   0.52781   0.58348   0.00000  Uiso   1.00
+H14    H    -0.64102   0.55972   0.41254   0.00000  Uiso   1.00
+H15    H    -0.41138   0.51573   0.31455   0.00000  Uiso   1.00
+H16    H    -0.82399   0.19806   0.65366   0.00000  Uiso   1.00
+H17    H    -0.26617   0.83225   0.53804   0.00000  Uiso   1.00
+H18    H    -0.21786   0.49107   0.47051   0.00000  Uiso   1.00
+H19    H    -0.33596   0.35470   0.48951   0.00000  Uiso   1.00
+loop_
+_geom_bond_atom_site_label_1
+_geom_bond_atom_site_label_2
+_geom_bond_distance
+_geom_bond_site_symmetry_2
+_ccdc_geom_bond_type
+C1     C2      1.540   .     S
+C1     O6      1.510   .     D
+C1     O7      1.510   .     S
+C2     C3      1.539   .     S
+C2     H11     1.140   .     S
+C2     H12     1.140   .     S
+C3     C4      1.539   .     S
+C3     H13     1.140   .     S
+C3     H14     1.140   .     S
+C4     C5      1.539   .     S
+C4     N10     1.510   .     S
+C4     H15     1.140   .     S
+C5     O8      1.510   .     D
+C5     O9      1.510   .     S
+O7     H16     1.110   .     S
+O9     H17     1.110   .     S
+N10    H18     1.110   .     S
+N10    H19     1.110   .     S

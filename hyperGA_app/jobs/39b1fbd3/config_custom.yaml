@@ -1,0 +1,50 @@
+# ============================================================================
+# config.yaml — hybridGA_app default configuration
+# Mirrors GA_progresive_V5_app/config.yaml; edit here or via the web UI.
+# ============================================================================
+
+genetic_operators:
+  crossover_rate: 0.5
+  initial_mutation_rate: 0.9
+  final_mutation_rate: 0.4
+
+search_parameters:
+  surface_buffer: 1.5            # Min molecule-surface distance (Å)
+  max_height: 6.0                # Max placement height (Å)
+  max_adsorption_height: 5.0     # Penalty if molecule exceeds this height
+  surface_detection_threshold: 0.5
+
+torsions:
+  use_torsions: true
+  torsion_mutation_rate: 0.6
+  torsion_mutation_strength: 30.0
+  torsion_bounds_min: -180
+  torsion_bounds_max: 180
+
+energy_limits:
+  max_valid_energy: 100000
+  penalty_collision: 100
+  penalty_below_surface: 300
+  penalty_too_high: 200
+  penalty_out_of_bounds: 150
+
+force_guidance:
+  enabled: true
+  lambda_initial: -0.3
+  lambda_final: +0.3
+  adaptation_exponent: 1.0
+  force_max_cap: 5.0
+
+diversity_injection:
+  enabled: true
+  injection_frequency: 2
+  injection_rate: 0.15
+
+local_minimization:
+  fmax: 0.01                     # BFGS convergence criterion (eV/Å)
+
+advanced:
+  bond_detection_factor: 1.3
+  safety_factor_collision: 0.8
+  atomic_radii: {}
+  covalent_radii: {}

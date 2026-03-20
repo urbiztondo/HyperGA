@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hybridGA — Stage 1 · Surface &amp; Molecule</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg:      #0d1117;
+      --panel:   #161b22;
+      --card:    #1c2128;
+      --border:  #30363d;
+      --ink:     #e6edf3;
+      --sub:     #8b949e;
+      --accent:  #00d4ff;
+      --green:   #00ff88;
+      --orange:  #fb8a00;
+      --red:     #ff4444;
+      --radius:  10px;
+      --fam:     "Segoe UI", "Source Sans 3", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--fam); min-height: 100vh; }
+
+    /* ── nav ── */
+    nav {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+    }
+    nav .logo { font-weight: 700; font-size: 17px; color: var(--accent); margin-right: 12px; letter-spacing: .5px; }
+    nav a {
+      text-decoration: none; padding: 6px 13px; border-radius: 7px;
+      font-size: 13px; font-weight: 600; color: var(--sub);
+      border: 1px solid transparent; transition: all .2s;
+    }
+    nav a:hover  { color: var(--ink); border-color: var(--border); }
+    nav a.active { color: var(--accent); border-color: var(--accent); background: rgba(0,212,255,.08); }
+
+    /* ── layout ── */
+    .wrap { display: grid; grid-template-columns: 380px 1fr; gap: 14px; padding: 14px; max-width: 1800px; margin: 0 auto; }
+
+    /* ── panel / card ── */
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card  { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+    .card h2 { font-size: 13px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 10px; }
+
+    /* ── forms ── */
+    label   { display: block; font-size: 12px; color: var(--sub); margin-bottom: 5px; }
+    select, input[type="file"], input[type="text"] {
+      width: 100%; padding: 7px 10px; border-radius: 7px;
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--ink); font-size: 13px;
+    }
+    select:focus, input:focus { border-color: var(--accent); outline: none; }
+    .btn-primary {
+      width: 100%; padding: 9px; margin-top: 8px;
+      background: linear-gradient(90deg, #006d77, #1a56db);
+      color: #fff; border: none; border-radius: 7px;
+      font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity .2s;
+    }
+    .btn-primary:hover { opacity: .88; }
+
+    /* ── nav buttons ── */
+    .nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .nav-row a {
+      text-align: center; padding: 8px; border-radius: 7px;
+      background: rgba(255,255,255,.04); border: 1px solid var(--border);
+      color: var(--sub); text-decoration: none; font-size: 13px; font-weight: 600;
+      transition: all .2s;
+    }
+    .nav-row a:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── error ── */
+    .error { background: rgba(255,68,68,.08); border: 1px solid var(--red); color: var(--red); border-radius: 8px; padding: 10px; font-size: 13px; margin-bottom: 10px; }
+
+    /* ── charts area ── */
+    .chart-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .tab-btn {
+      padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border);
+      background: transparent; color: var(--sub); font-size: 12px; cursor: pointer; transition: all .2s;
+    }
+    .tab-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,.08); }
+
+    .chart-view { display: none; }
+    .chart-view.active { display: block; }
+
+    .charts-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .chart-box { height: 480px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+    .chart-full { height: 520px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+
+    /* ── info cards ── */
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .info-item { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+    .info-item .lbl { font-size: 11px; color: var(--sub); }
+    .info-item .val { font-size: 15px; font-weight: 700; color: var(--accent); font-family: "Consolas","Menlo",monospace; }
+
+    .fit-badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: 12px; font-weight: 700;
+    }
+    .fit-ok  { background: rgba(0,255,136,.12); color: var(--green); }
+    .fit-bad { background: rgba(255,68,68,.12);  color: var(--red); }
+
+    .report { font-size: 12px; font-family: "Consolas","Menlo",monospace; color: var(--sub); line-height: 1.7; margin-top: 8px; }
+    .report span { color: var(--ink); }
+
+    @media (max-width: 1050px) {
+      .wrap { grid-template-columns: 1fr; }
+      .charts-2col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">hybridGA</span>
+  <a href="/"       class="active">Stage 1 · System</a>
+  <a href="/stage2"            >Stage 2 · Energies</a>
+  <a href="/stage3"            >Stage 3 · Run GA</a>
+</nav>
+
+<div class="wrap">
+
+  <!-- ═══ LEFT PANEL ══════════════════════════════════════════════════════ -->
+  <section class="panel">
+    <h1 style="font-size:18px; margin-bottom:14px; color:var(--accent)">
+      Stage 1 &mdash; Surface &amp; Molecule
+    </h1>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form action="/analyze" method="post" enctype="multipart/form-data">
+
+      <div class="card">
+        <h2>Surface</h2>
+        <label>From data directory</label>
+        <select name="surface_data_file">
+          <option value="">— select surface —</option>
+          {% for f in data_files %}
+          <option value="{{ f }}" {% if f == surface_selected %}selected{% endif %}>{{ f }}</option>
+          {% endfor %}
+        </select>
+        <label style="margin-top:8px">Or upload CIF / XYZ / PDB</label>
+        <input type="file" name="surface_upload" accept=".cif,.xyz,.mol,.pdb,.vasp">
+      </div>
+
+      <div class="card">
+        <h2>Molecule</h2>
+        <label>From data directory</label>
+        <select name="molecule_data_file">
+          <option value="">— select molecule —</option>
+          {% for f in data_files %}
+          <option value="{{ f }}" {% if f == molecule_selected %}selected{% endif %}>{{ f }}</option>
+          {% endfor %}
+        </select>
+        <label style="margin-top:8px">Or upload CIF / XYZ / PDB</label>
+        <input type="file" name="molecule_upload" accept=".cif,.xyz,.mol,.pdb,.vasp">
+      </div>
+
+      <button class="btn-primary" type="submit">&#9654; Analyze System</button>
+    </form>
+
+    <!-- Pipeline navigation -->
+    <div class="card" style="margin-top:10px">
+      <h2>Pipeline</h2>
+      <div class="nav-row">
+        <a href="/stage2?surface_data_file={{ surface_selected }}&molecule_data_file={{ molecule_selected }}">Stage 2 &rarr; Energies</a>
+        <a href="/stage3">Stage 3 &rarr; Run GA</a>
+      </div>
+    </div>
+
+    <!-- Info block (only if data loaded) -->
+    {% if surface_info %}
+    <div class="card" id="infoBlock">
+      <h2>System Report</h2>
+
+      <p style="font-size:12px;color:var(--sub);margin-bottom:6px">Surface</p>
+      <div class="info-grid">
+        <div class="info-item"><div class="lbl">Formula</div><div class="val" style="font-size:13px">{{ surface_info.formula }}</div></div>
+        <div class="info-item"><div class="lbl">Atoms</div><div class="val">{{ surface_info.n_atoms }}</div></div>
+        <div class="info-item"><div class="lbl">Layers</div><div class="val">{{ surface_info.n_layers }}</div></div>
+        <div class="info-item"><div class="lbl">XY area (Å²)</div><div class="val">{{ "%.1f"|format(surface_info.xy_area) }}</div></div>
+        <div class="info-item"><div class="lbl">X span (Å)</div><div class="val">{{ "%.2f"|format(surface_info.x_span) }}</div></div>
+        <div class="info-item"><div class="lbl">Y span (Å)</div><div class="val">{{ "%.2f"|format(surface_info.y_span) }}</div></div>
+        <div class="info-item"><div class="lbl">Type</div><div class="val" style="font-size:12px">{{ surface_info.surface_type }}</div></div>
+        <div class="info-item"><div class="lbl">Vacuum (Å)</div><div class="val">{{ "%.1f"|format(surface_info.vacuum_height) }}</div></div>
+      </div>
+
+      <p style="font-size:12px;color:var(--sub);margin-top:10px;margin-bottom:6px">Molecule</p>
+      <div class="info-grid">
+        <div class="info-item"><div class="lbl">Formula</div><div class="val" style="font-size:13px">{{ molecule_info.formula }}</div></div>
+        <div class="info-item"><div class="lbl">Atoms</div><div class="val">{{ molecule_info.n_atoms }}</div></div>
+        <div class="info-item"><div class="lbl">Heavy atoms</div><div class="val">{{ molecule_info.n_heavy }}</div></div>
+        <div class="info-item"><div class="lbl">Torsions</div><div class="val">{{ molecule_info.n_torsions }}</div></div>
+        <div class="info-item"><div class="lbl">Max diameter (Å)</div><div class="val">{{ "%.2f"|format(molecule_info.diameter_max) }}</div></div>
+        <div class="info-item"><div class="lbl">Rg (Å)</div><div class="val">{{ "%.2f"|format(molecule_info.rg) }}</div></div>
+        <div class="info-item"><div class="lbl">X span (Å)</div><div class="val">{{ "%.2f"|format(molecule_info.x_span) }}</div></div>
+        <div class="info-item"><div class="lbl">Y span (Å)</div><div class="val">{{ "%.2f"|format(molecule_info.y_span) }}</div></div>
+      </div>
+
+      {% if fit_info %}
+      <p style="font-size:12px;color:var(--sub);margin-top:10px;margin-bottom:6px">Fit assessment</p>
+      <div class="report">
+        XY fit:
+        <span class="fit-badge {% if fit_info.fits_xy_bbox %}fit-ok{% else %}fit-bad{% endif %}">
+          {% if fit_info.fits_xy_bbox %}✔ fits{% else %}✘ too large{% endif %}
+        </span><br>
+        Mol largest XY: <span>{{ "%.2f"|format(fit_info.mol_largest_xy) }} Å</span>
+        &nbsp;|&nbsp; Slab smallest XY: <span>{{ "%.2f"|format(fit_info.slab_smallest_xy) }} Å</span><br>
+        Area ratio: <span>{{ "%.1f"|format(fit_info.area_ratio * 100) }} %</span>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </section>
+
+  <!-- ═══ RIGHT PANEL ═════════════════════════════════════════════════════ -->
+  <section class="panel">
+
+    <!-- Surface / Molecule plots -->
+    <div class="charts-2col">
+      <div id="surfacePlot"  class="chart-box"></div>
+      <div id="moleculePlot" class="chart-box"></div>
+    </div>
+
+  </section>
+</div><!-- .wrap -->
+
+<script>
+  /* ── Plot rendering ── */
+  const surfFig = {{ surface_plot  | tojson }};
+  const molFig  = {{ molecule_plot | tojson }};
+
+  const plotCfg = { responsive: true, displaylogo: false,
+                    modeBarButtonsToRemove: ['toImage'] };
+
+  function renderPlot(fig, target) {
+    const el = document.getElementById(target);
+    if (!fig || !el) {
+      if (el) el.innerHTML = '<div style="padding:24px;color:#8b949e;text-align:center">No data — select a file and click Analyze.</div>';
+      return;
+    }
+    Plotly.newPlot(target, fig.data, fig.layout, plotCfg);
+  }
+
+  renderPlot(surfFig, 'surfacePlot');
+  renderPlot(molFig,  'moleculePlot');
+</script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hybridGA — Live Monitor · {{ job_id }}</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117; --panel: #161b22; --card: #1c2128; --border: #30363d;
+      --ink: #e6edf3; --sub: #8b949e; --accent: #00d4ff; --green: #00ff88;
+      --orange: #fb8a00; --red: #ff4444; --radius: 10px;
+      --fam: "Segoe UI","Source Sans 3",sans-serif;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--ink); font-family:var(--fam); min-height:100vh; }
+
+    nav { display:flex; align-items:center; gap:6px; background:var(--panel); border-bottom:1px solid var(--border); padding:10px 18px; }
+    nav .logo { font-weight:700; font-size:17px; color:var(--accent); margin-right:12px; }
+    nav a { text-decoration:none; padding:6px 13px; border-radius:7px; font-size:13px; font-weight:600; color:var(--sub); border:1px solid transparent; transition:all .2s; }
+    nav a:hover { color:var(--ink); border-color:var(--border); }
+
+    .wrap { max-width:1800px; margin:0 auto; padding:14px; }
+
+    /* ── header status row ── */
+    .hdr { display:flex; align-items:center; gap:16px; padding:12px 16px;
+           background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+           margin-bottom:12px; flex-wrap:wrap; }
+    .hdr h1 { font-size:16px; color:var(--accent); }
+    .stat { text-align:center; min-width:110px; }
+    .stat .lbl { font-size:11px; color:var(--sub); }
+    .stat .val { font-size:20px; font-weight:700; font-family:"Consolas","Menlo",monospace; }
+    .stat-accent  { color:var(--accent); }
+    .stat-green   { color:var(--green); }
+    .stat-orange  { color:var(--orange); }
+    .progress-bar { flex:1; min-width:160px; }
+    .progress-bar .lbl { font-size:11px; color:var(--sub); margin-bottom:4px; }
+    .pb-track { background:var(--border); border-radius:99px; height:8px; }
+    .pb-fill  { background:linear-gradient(90deg,#006d77,var(--accent)); border-radius:99px; height:8px; width:0; transition:width .5s; }
+
+    .status-badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:700; }
+    .status-queued  { background:rgba(251,138,0,.12); color:var(--orange); }
+    .status-running { background:rgba(0,212,255,.12); color:var(--accent); }
+    .status-bfgs    { background:rgba(0,212,255,.12); color:#60efff; }
+    .status-done    { background:rgba(0,255,136,.12); color:var(--green); }
+    .status-stopped { background:rgba(251,138,0,.12); color:var(--orange); }
+    .status-error   { background:rgba(255,68,68,.12);  color:var(--red); }
+
+    /* ── main grid ── */
+    .main-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:12px; }
+    .card  { background:var(--card);  border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; }
+    .card h2 { font-size:12px; font-weight:700; color:var(--sub); text-transform:uppercase; letter-spacing:.7px; margin-bottom:8px; }
+
+    /* ── chart containers ── */
+    #energyChart  { width:100%; height:380px; }
+    #snapshotPlot { width:100%; height:480px; background:var(--bg); border:1px solid var(--border); border-radius:8px; }
+
+    /* ── snapshot tabs ── */
+    .snap-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; max-height:70px; overflow:auto; }
+    .snap-tab  { padding:4px 10px; border-radius:6px; border:1px solid var(--border); font-size:12px;
+                  cursor:pointer; background:transparent; color:var(--sub); transition:all .2s; }
+    .snap-tab.active { border-color:var(--green); color:var(--green); background:rgba(0,255,136,.08); }
+
+    /* ── log ── */
+    .log-box { font-family:"Consolas","Menlo",monospace; font-size:11.5px; color:var(--sub);
+               background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px;
+               max-height:280px; overflow:auto; white-space:pre-wrap; line-height:1.65; }
+    .log-info  { color:#8b949e; }
+    .log-best  { color:var(--green); }
+    .log-run   { color:var(--accent); }
+    .log-seed  { color:var(--orange); }
+    .log-error { color:var(--red); }
+
+    /* ── cmd box ── */
+    .cmd-box { font-family:"Consolas","Menlo",monospace; font-size:11px; color:var(--sub); word-break:break-all; white-space:pre-wrap; }
+
+    /* ── bottom snapshot info ── */
+    .snap-meta { font-size:12px; color:var(--sub); margin-bottom:6px; }
+
+    .mode-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+    .mode-btn { padding:5px 10px; border-radius:20px; border:1px solid var(--border); font-size:12px; cursor:pointer; background:transparent; color:var(--sub); transition:all .2s; }
+    .mode-btn.active { border-color:var(--accent); color:var(--accent); background:rgba(0,212,255,.08); }
+    .mode-btn:disabled { opacity:.45; cursor:not-allowed; }
+    .mode-hint { font-size:11px; color:var(--sub); }
+
+    @media (max-width:1050px) { .main-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">hybridGA</span>
+  <a href="/">Stage 1</a>
+  <a href="/stage2">Stage 2</a>
+  <a href="/stage3">Stage 3</a>
+  <span style="color:var(--sub);font-size:12px;margin-left:auto">
+    Job: <strong style="color:var(--accent);font-family:monospace">{{ job_id }}</strong>
+  </span>
+</nav>
+
+<div class="wrap">
+
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+    <a href="{{ stage3_back_url }}" style="display:inline-block;padding:8px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:7px;text-decoration:none;color:var(--ink);font-size:13px;font-weight:700">← Back to Stage 3</a>
+  </div>
+
+  <!-- ── Status header ── -->
+  <div class="hdr">
+    <h1>Live Monitor</h1>
+
+    <div class="stat">
+      <div class="lbl">MatterSim calls</div>
+      <div class="val stat-accent" id="callCount">—</div>
+    </div>
+    <div class="stat">
+      <div class="lbl" id="bestEnergyLabel">Best energy (eV)</div>
+      <div class="val stat-green" id="bestEnergy">—</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Status</div>
+      <div id="statusBadge" class="status-badge status-queued">queued</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Snapshots</div>
+      <div class="val stat-orange" id="nSnapshots">0</div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="lbl">Seed progress (<span id="seedIdx">0</span> / <span id="seedTotal">?</span>)</div>
+      <div class="pb-track"><div class="pb-fill" id="pbFill"></div></div>
+    </div>
+  </div>
+
+  <!-- ── Main content ── -->
+  <div class="main-grid">
+
+    <!-- LEFT: energy chart + log -->
+    <div>
+      <div class="panel" style="margin-bottom:12px">
+        <div class="card">
+          <h2>Energy vs MatterSim calls</h2>
+          <div class="mode-row">
+            <button type="button" class="mode-btn active" id="absoluteBtn" onclick="setEnergyMode('absolute')">Absolute</button>
+            <button type="button" class="mode-btn" id="adsorptionBtn" onclick="setEnergyMode('adsorption')">Adsorption</button>
+            <span class="mode-hint" id="energyModeHint"></span>
+          </div>
+          <div id="energyChart"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="card">
+          <h2>Experiment Log</h2>
+          <div class="log-box" id="logBox">Waiting for experiment to start…</div>
+        </div>
+        <div class="card">
+          <h2>Command</h2>
+          <div class="cmd-box">{{ cmd_str }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: 3D snapshots -->
+    <div>
+      <div class="panel">
+        <div class="card">
+          <h2>Structure snapshots (best per seed)</h2>
+          <p class="snap-meta" id="snapMeta">No snapshots yet — waiting for first seed to complete.</p>
+          <div class="snap-tabs" id="snapTabs"></div>
+          <div id="snapshotPlot">
+            <div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--sub);font-size:13px">
+              Snapshot will appear after the first seed completes
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- .main-grid -->
+</div><!-- .wrap -->
+
+<script>
+  const JOB_ID      = {{ job_id | tojson }};
+  const REFERENCE_TOTAL_ENERGY = {{ reference_total_energy | tojson }};
+  const POLL_MS     = 2500;   // poll every 2.5 s
+  let   pollTimer   = null;
+  let   chartInited = false;
+  let   lastSnapIdx = -1;
+  let   snapCount   = 0;
+  let   energyMode  = 'absolute';
+  const darkLayout  = {
+    paper_bgcolor: '#0d1117', plot_bgcolor: '#161b22',
+    xaxis: { title: 'MatterSim calls', color: '#8b949e', gridcolor: '#21262d', zeroline: false },
+    yaxis: { title: 'Energy (eV)',      color: '#8b949e', gridcolor: '#21262d', zeroline: false },
+    legend: { font: { color: '#8b949e' } },
+    margin: { l: 64, r: 16, t: 10, b: 50 },
+    font: { color: '#e6edf3' },
+  };
+
+  function setStatus(s) {
+    const badge = document.getElementById('statusBadge');
+    badge.className = 'status-badge status-' + s;
+    badge.textContent = s;
+  }
+
+  function hasReferenceEnergy() {
+    return REFERENCE_TOTAL_ENERGY !== null && REFERENCE_TOTAL_ENERGY !== '' && !Number.isNaN(Number(REFERENCE_TOTAL_ENERGY));
+  }
+
+  function transformEnergy(value) {
+    if (value == null) return null;
+    if (energyMode === 'adsorption' && hasReferenceEnergy()) {
+      return value - Number(REFERENCE_TOTAL_ENERGY);
+    }
+    return value;
+  }
+
+  function energyLabelShort() {
+    return energyMode === 'adsorption' ? 'Best adsorption (eV)' : 'Best energy (eV)';
+  }
+
+  function energyLabelLong() {
+    return energyMode === 'adsorption' ? 'Adsorption energy (eV)' : 'Energy (eV)';
+  }
+
+  function updateEnergyModeUi() {
+    document.getElementById('bestEnergyLabel').textContent = energyLabelShort();
+    document.getElementById('absoluteBtn').classList.toggle('active', energyMode === 'absolute');
+    document.getElementById('adsorptionBtn').classList.toggle('active', energyMode === 'adsorption');
+    document.getElementById('adsorptionBtn').disabled = !hasReferenceEnergy();
+    document.getElementById('energyModeHint').textContent = hasReferenceEnergy()
+      ? `Reference: E_surface + E_molecule = ${Number(REFERENCE_TOTAL_ENERGY).toFixed(6)} eV`
+      : 'No reference energy loaded. Adsorption energy view is unavailable.';
+  }
+
+  function setEnergyMode(mode) {
+    if (mode === 'adsorption' && !hasReferenceEnergy()) return;
+    energyMode = mode;
+    updateEnergyModeUi();
+  }
+
+  function updateEnergyChart(history, bestEnergy) {
+    if (!history || history.length === 0) return;
+    const calls    = history.map(h => h[0]);
+    const energies = history.map(h => transformEnergy(h[1]));
+
+    // Running minimum
+    const runMin = [];
+    let cur = Infinity;
+    for (const e of energies) { cur = Math.min(cur, e); runMin.push(cur); }
+
+    const traces = [
+      {
+        x: calls, y: energies, mode: 'markers', name: 'All evaluations',
+        marker: { color: '#00d4ff', size: 3, opacity: 0.45 },
+        hovertemplate: `call %{x}<br>${energyMode === 'adsorption' ? 'E_ads' : 'E'} = %{y:.4f} eV<extra></extra>`,
+      },
+      {
+        x: calls, y: runMin, mode: 'lines', name: 'Best so far',
+        line: { color: '#00ff88', width: 2 },
+        hovertemplate: `call %{x}<br>best = %{y:.4f} eV<extra></extra>`,
+      },
+    ];
+
+    const layout = {
+      ...darkLayout,
+      yaxis: { ...darkLayout.yaxis, title: energyLabelLong() },
+    };
+
+    if (!chartInited) {
+      Plotly.newPlot('energyChart', traces, layout,
+                     { responsive: true, displaylogo: false });
+      chartInited = true;
+    } else {
+      Plotly.react('energyChart', traces, layout);
+    }
+  }
+
+  function colorLog(line) {
+    if (line.includes('[RUN '))     return `<span class="log-run">${line}</span>`;
+    if (line.includes('E_min='))    return `<span class="log-best">${line}</span>`;
+    if (line.includes('semilla='))  return `<span class="log-seed">${line}</span>`;
+    if (line.includes('[ERROR]') || line.includes('[FATAL]')) return `<span class="log-error">${line}</span>`;
+    return `<span class="log-info">${line}</span>`;
+  }
+
+  function updateLog(lines) {
+    const box = document.getElementById('logBox');
+    box.innerHTML = lines.map(colorLog).join('\n');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function loadSnapshot(idx) {
+    if (idx < 0) return;
+    try {
+      const resp = await fetch(`/api/job/${JOB_ID}/snapshot/${idx}`);
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (!data.plot) return;
+
+      const fig = data.plot;
+      Plotly.newPlot('snapshotPlot', fig.data, fig.layout,
+                     { responsive: true, displaylogo: false });
+      const absEnergy = data.energy;
+      const adsEnergy = hasReferenceEnergy() ? absEnergy - Number(REFERENCE_TOTAL_ENERGY) : null;
+      document.getElementById('snapMeta').textContent = hasReferenceEnergy()
+        ? `Seed ${data.seed} | E = ${absEnergy.toFixed(4)} eV | E_ads = ${adsEnergy.toFixed(4)} eV`
+        : `Seed ${data.seed} | E = ${absEnergy.toFixed(4)} eV`;
+
+      // Highlight active tab
+      document.querySelectorAll('.snap-tab')
+        .forEach(t => t.classList.toggle('active', parseInt(t.dataset.idx) === idx));
+    } catch (e) {
+      console.error('snapshot error', e);
+    }
+  }
+
+  function rebuildSnapTabs(n) {
+    if (n === snapCount) return;  // nothing new
+    snapCount = n;
+    const tabs = document.getElementById('snapTabs');
+    tabs.innerHTML = '';
+    for (let i = 0; i < n; i++) {
+      const btn = document.createElement('button');
+      btn.className   = 'snap-tab' + (i === n - 1 ? ' active' : '');
+      btn.dataset.idx = i;
+      btn.textContent = `#${i + 1}`;
+      btn.onclick = () => loadSnapshot(i);
+      tabs.appendChild(btn);
+    }
+  }
+
+  async function poll() {
+    try {
+      const resp = await fetch(`/api/job/${JOB_ID}/status`);
+      if (!resp.ok) return;
+      const d = await resp.json();
+
+      /* ── status badge ── */
+      setStatus(d.status || 'queued');
+
+      /* ── counters ── */
+      document.getElementById('callCount').textContent  = d.call_count || 0;
+      document.getElementById('bestEnergy').textContent =
+        d.best_energy != null ? transformEnergy(d.best_energy).toFixed(4) : '—';
+      document.getElementById('nSnapshots').textContent = d.n_snapshots || 0;
+
+      /* ── seed progress ── */
+      const sIdx = d.current_seed_idx || 0;
+      const sTotal = d.total_seeds || 1;
+      document.getElementById('seedIdx').textContent   = sIdx;
+      document.getElementById('seedTotal').textContent = sTotal;
+      document.getElementById('pbFill').style.width = `${(sIdx / sTotal) * 100}%`;
+
+      /* ── energy chart ── */
+      updateEnergyChart(d.energy_history, d.best_energy);
+
+      /* ── log ── */
+      if (d.log_lines && d.log_lines.length > 0) updateLog(d.log_lines);
+
+      /* ── snapshots ── */
+      if (d.n_snapshots > 0) {
+        rebuildSnapTabs(d.n_snapshots);
+        // Auto-load new snapshot when a new one appears
+        if (d.n_snapshots - 1 > lastSnapIdx) {
+          lastSnapIdx = d.n_snapshots - 1;
+          await loadSnapshot(lastSnapIdx);
+        }
+      }
+
+      /* ── stop polling when finished ── */
+      if (d.status === 'done' || d.status === 'error' || d.status === 'stopped') {
+        clearInterval(pollTimer);
+        pollTimer = null;
+        if (d.status === 'done') {
+          document.getElementById('pbFill').style.width = '100%';
+          document.getElementById('seedIdx').textContent  = d.total_seeds;
+        }
+      }
+
+    } catch (e) {
+      console.error('poll error', e);
+    }
+  }
+
+  /* ── Start polling immediately ── */
+  updateEnergyModeUi();
+  poll();
+  pollTimer = setInterval(poll, POLL_MS);
+</script>
+</body>
+</html>

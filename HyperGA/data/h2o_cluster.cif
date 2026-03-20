@@ -1,0 +1,45 @@
+data_h2o_cluster
+_audit_creation_date              2026-02-23
+_audit_creation_method            'Materials Studio'
+_symmetry_space_group_name_H-M    'P1'
+_symmetry_Int_Tables_number       1
+_symmetry_cell_setting            triclinic
+loop_
+_symmetry_equiv_pos_as_xyz
+  x,y,z
+_cell_length_a                    10.0000
+_cell_length_b                    10.0000
+_cell_length_c                    10.0000
+_cell_angle_alpha                 90.0000
+_cell_angle_beta                  90.0000
+_cell_angle_gamma                 90.0000
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_U_iso_or_equiv
+_atom_site_adp_type
+_atom_site_occupancy
+O1     O    -0.59892   0.37155   0.40607   0.00000  Uiso   1.00
+H2     H    -0.66973   0.30780   0.42811   0.00000  Uiso   1.00
+H3     H    -0.51834   0.33538   0.45328   0.00000  Uiso   1.00
+O4     O    -0.38638   0.33726   0.57904   0.00000  Uiso   1.00
+H5     H    -0.42060   0.42727   0.60622   0.00000  Uiso   1.00
+H6     H    -0.29853   0.35565   0.54022   0.00000  Uiso   1.00
+O7     O    -0.54311   0.56477   0.59590   0.00000  Uiso   1.00
+H8     H    -0.58856   0.51228   0.52389   0.00000  Uiso   1.00
+H9     H    -0.51130   0.64494   0.54996   0.00000  Uiso   1.00
+loop_
+_geom_bond_atom_site_label_1
+_geom_bond_atom_site_label_2
+_geom_bond_distance
+_geom_bond_site_symmetry_2
+_ccdc_geom_bond_type
+O1     H2      0.978   .     S
+O1     H3      1.002   .     S
+O4     H5      1.001   .     S
+O4     H6      0.978   .     S
+O7     H8      1.000   .     S
+O7     H9      0.977   .     S

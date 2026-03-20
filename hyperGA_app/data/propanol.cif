@@ -1,0 +1,53 @@
+data_propanol
+_audit_creation_date              2026-02-23
+_audit_creation_method            'Materials Studio'
+_symmetry_space_group_name_H-M    'P1'
+_symmetry_Int_Tables_number       1
+_symmetry_cell_setting            triclinic
+loop_
+_symmetry_equiv_pos_as_xyz
+  x,y,z
+_cell_length_a                    10.0000
+_cell_length_b                    10.0000
+_cell_length_c                    10.0000
+_cell_angle_alpha                 90.0000
+_cell_angle_beta                  90.0000
+_cell_angle_gamma                 90.0000
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_U_iso_or_equiv
+_atom_site_adp_type
+_atom_site_occupancy
+C1     C    -0.62955   0.36384   0.44259   0.00000  Uiso   1.00
+C2     C    -0.50840   0.45882   0.44641   0.00000  Uiso   1.00
+C3     C    -0.37865   0.37678   0.43421   0.00000  Uiso   1.00
+O4     O    -0.25978   0.46979   0.43801   0.00000  Uiso   1.00
+H5     H    -0.62278   0.29011   0.52927   0.00000  Uiso   1.00
+H6     H    -0.62986   0.30663   0.34398   0.00000  Uiso   1.00
+H7     H    -0.72565   0.42448   0.45166   0.00000  Uiso   1.00
+H8     H    -0.50804   0.51605   0.54500   0.00000  Uiso   1.00
+H9     H    -0.51511   0.53251   0.35969   0.00000  Uiso   1.00
+H10    H    -0.37904   0.31951   0.33564   0.00000  Uiso   1.00
+H11    H    -0.37206   0.30310   0.52095   0.00000  Uiso   1.00
+H12    H    -0.25958   0.52559   0.53397   0.00000  Uiso   1.00
+loop_
+_geom_bond_atom_site_label_1
+_geom_bond_atom_site_label_2
+_geom_bond_distance
+_geom_bond_site_symmetry_2
+_ccdc_geom_bond_type
+C1     C2      1.540   .     S
+C1     H5      1.140   .     S
+C1     H6      1.140   .     S
+C1     H7      1.140   .     S
+C2     C3      1.540   .     S
+C2     H8      1.140   .     S
+C2     H9      1.140   .     S
+C3     O4      1.510   .     S
+C3     H10     1.140   .     S
+C3     H11     1.140   .     S
+O4     H12     1.110   .     S

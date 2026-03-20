@@ -1,0 +1,43 @@
+data_acetic_acid
+_audit_creation_date              2026-02-23
+_audit_creation_method            'Materials Studio'
+_symmetry_space_group_name_H-M    'P1'
+_symmetry_Int_Tables_number       1
+_symmetry_cell_setting            triclinic
+loop_
+_symmetry_equiv_pos_as_xyz
+  x,y,z
+_cell_length_a                    10.0000
+_cell_length_b                    10.0000
+_cell_length_c                    10.0000
+_cell_angle_alpha                 90.0000
+_cell_angle_beta                  90.0000
+_cell_angle_gamma                 90.0000
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_U_iso_or_equiv
+_atom_site_adp_type
+_atom_site_occupancy
+C1     C    -0.63326   0.42239   0.52675   0.00000  Uiso   1.00
+C2     C    -0.49837   0.49650   0.52190   0.00000  Uiso   1.00
+O3     O    -0.36929   0.41827   0.52564   0.00000  Uiso   1.00
+O4     O    -0.49508   0.64738   0.52662   0.00000  Uiso   1.00
+H5     H    -0.61974   0.32235   0.57968   0.00000  Uiso   1.00
+H6     H    -0.67064   0.40448   0.42053   0.00000  Uiso   1.00
+H7     H    -0.70924   0.48551   0.58365   0.00000  Uiso   1.00
+loop_
+_geom_bond_atom_site_label_1
+_geom_bond_atom_site_label_2
+_geom_bond_distance
+_geom_bond_site_symmetry_2
+_ccdc_geom_bond_type
+C1     C2      1.540   .     S
+C1     H5      1.140   .     S
+C1     H6      1.140   .     S
+C1     H7      1.140   .     S
+C2     O3      1.510   .     D
+C2     O4      1.510   .     S

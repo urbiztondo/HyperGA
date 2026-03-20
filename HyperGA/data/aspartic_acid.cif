@@ -1,0 +1,57 @@
+data_aspartic_acid
+_audit_creation_date              2025-06-11
+_audit_creation_method            'Materials Studio'
+_symmetry_space_group_name_H-M    'P1'
+_symmetry_Int_Tables_number       1
+_symmetry_cell_setting            triclinic
+loop_
+_symmetry_equiv_pos_as_xyz
+  x,y,z
+_cell_length_a                    10.0000
+_cell_length_b                    10.0000
+_cell_length_c                    10.0000
+_cell_angle_alpha                 90.0000
+_cell_angle_beta                  90.0000
+_cell_angle_gamma                 90.0000
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_U_iso_or_equiv
+_atom_site_adp_type
+_atom_site_occupancy
+O421   O     1.52814   1.68275   1.37542   0.00000  Uiso   1.00
+O422   O     1.28539   1.27636   1.37096   0.00000  Uiso   1.00
+O423   O     1.30941   1.62105   1.37011   0.00000  Uiso   1.00
+O424   O     1.50087   1.34752   1.35822   0.00000  Uiso   1.00
+N425   N     1.58623   1.52416   1.59383   0.00000  Uiso   1.00
+C426   C     1.44652   1.54530   1.55660   0.00000  Uiso   1.00
+C427   C     1.36964   1.41115   1.55022   0.00000  Uiso   1.00
+C428   C     1.42589   1.62394   1.42399   0.00000  Uiso   1.00
+C429   C     1.38679   1.33809   1.41772   0.00000  Uiso   1.00
+H430   H     1.39872   1.60572   1.63568   0.00000  Uiso   1.00
+H431   H     1.40679   1.34701   1.63162   0.00000  Uiso   1.00
+H432   H     1.26229   1.42689   1.56509   0.00000  Uiso   1.00
+H433   H     1.63448   1.61442   1.59332   0.00000  Uiso   1.00
+H434   H     1.63128   1.46897   1.52003   0.00000  Uiso   1.00
+loop_
+_geom_bond_atom_site_label_1
+_geom_bond_atom_site_label_2
+_geom_bond_distance
+_geom_bond_site_symmetry_2
+_ccdc_geom_bond_type
+O421   C428    1.276   .     D
+O422   C429    1.276   .     D
+O423   C428    1.284   .     S
+O424   C429    1.290   .     S
+N425   C426    1.461   .     S
+N425   H433    1.024   .     S
+N425   H434    1.026   .     S
+C426   C427    1.548   .     S
+C426   C428    1.555   .     S
+C426   H430    1.104   .     S
+C427   C429    1.523   .     S
+C427   H431    1.101   .     S
+C427   H432    1.095   .     S
